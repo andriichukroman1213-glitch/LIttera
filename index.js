@@ -159,6 +159,38 @@ app.get(/^\/chapter\/(.+)$/, async (req, res) => {
   }
 });
 
+app.get("/google10f83013cf64618a.html", (req, res) => {
+  res.sendFile(path.join(__dirname, "google10f83013cf64618a.html"));
+});
+
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const response = await b2.send(
+      new ListObjectsV2Command({
+        Bucket: process.env.B2_BUCKET_NAME,
+        Delimiter: '/',
+      })
+    );
+
+    const site = 'https://littera-bc29.onbelmo.uk';
+    const urls = [`${site}/`]
+      .concat(
+        (response.CommonPrefixes || []).map(
+          (item) => `${site}/book/${encodeURIComponent(item.Prefix.replace(/\/+$/, ''))}`
+        )
+      )
+      .map((url) => `<url><loc>${url}</loc></url>`)
+      .join('');
+
+    res
+      .type('application/xml')
+      .send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
+  } catch (err) {
+    console.error(err);
+    res.sendStatus(500);
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Сервер запущено на порту ${PORT}`);
 });
