@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Littera — Список книг</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Книги</h1>
+
+    <% if (books && books.length > 0) { %>
+      <ul class="books-list">
+        <% books.forEach((book) => { %>
+          <li>
+            <a class="book-btn" href="/book/<%= encodeURIComponent(book.name) %>">
+              <% if (book.image) { %>
+                <img class="book-cover" src="<%= book.image %>" alt="<%= book.name %>">
+              <% } %>
+              <span><%= book.name %></span>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p>Книг поки немає.</p>
+    <% } %>
+  </main>
+</body>
+</html>
