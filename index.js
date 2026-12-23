@@ -159,8 +159,8 @@ app.get(/^\/chapter\/(.+)$/, async (req, res) => {
   }
 });
 
-app.get("/google10f83013cf64618a.html", (req, res) => {
-  res.sendFile(path.join(__dirname, "google10f83013cf64618a.html"));
+app.get("/googleca555b9c7d20c1f7.html", (req, res) => {
+  res.sendFile(path.join(__dirname, "googleca555b9c7d20c1f7.html"));
 });
 
 app.get('/sitemap.xml', async (req, res) => {

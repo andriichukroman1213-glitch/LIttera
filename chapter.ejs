@@ -9,7 +9,7 @@
   <meta name="description" content="Littera: онлайн-бібліотека книг українською. Читайте книги за частинами. Філософія, фантастика, наука ...">
 </head>
 <body>
-    <%- include('partials/header') %>
+  <%- include('partials/header') %>
   <main class="reader">
     <div class="nav-actions">
       <% if (typeof bookName !== 'undefined' && bookName) { %>
@@ -19,7 +19,87 @@
     </div>
 
     <h1><%= title %></h1>
-    <pre class="chapter-text"><%= text %></pre>
+
+    <section class="book-reader" aria-label="Текст глави">
+      <div class="book-spread" id="bookSpread">
+        <article class="book-page" id="leftPage">
+          <div class="page-content"></div>
+          <span class="page-number"></span>
+        </article>
+        <article class="book-page" id="rightPage">
+          <div class="page-content"></div>
+          <span class="page-number"></span>
+        </article>
+      </div>
+      <div class="reader-controls">
+        <button class="reader-button" id="prevSpread" type="button">← Назад</button>
+        <span class="page-status" id="pageStatus" aria-live="polite"></span>
+        <button class="reader-button" id="nextSpread" type="button">Далі →</button>
+      </div>
+    </section>
+    <pre id="chapterSource" hidden><%= text %></pre>
   </main>
+
+  <script>
+    (() => {
+      const source = document.getElementById('chapterSource').textContent.replace(/\r\n?/g, '\n');
+      const pages = [];
+      // Одна сторінка містить близько 65 рядків оригінального тексту.
+      const lines = source.split('\n');
+      const LINES_PER_PAGE = 65;
+      for (let i = 0; i < lines.length; i += LINES_PER_PAGE) {
+        pages.push(lines.slice(i, i + LINES_PER_PAGE).join('\n'));
+      }
+      if (!pages.length) pages.push('');
+
+      const left = document.getElementById('leftPage');
+      const right = document.getElementById('rightPage');
+      const spread = document.getElementById('bookSpread');
+      const status = document.getElementById('pageStatus');
+      const prev = document.getElementById('prevSpread');
+      const next = document.getElementById('nextSpread');
+      const mobile = window.matchMedia('(max-width: 700px)');
+      let current = 0;
+
+      function render() {
+        const onePage = mobile.matches;
+        const step = onePage ? 1 : 2;
+        const rightIndex = current + 1;
+        left.querySelector('.page-content').textContent = pages[current] || '';
+        left.querySelector('.page-number').textContent = current + 1;
+        right.hidden = onePage || rightIndex >= pages.length;
+        if (!onePage && rightIndex < pages.length) {
+          right.querySelector('.page-content').textContent = pages[rightIndex];
+          right.querySelector('.page-number').textContent = rightIndex + 1;
+        }
+        status.textContent = onePage
+          ? `Сторінка ${current + 1} з ${pages.length}`
+          : `Сторінки ${current + 1}–${Math.min(current + 2, pages.length)} з ${pages.length}`;
+        prev.disabled = current === 0;
+        next.disabled = current + step >= pages.length;
+        spread.classList.toggle('single-page', onePage);
+      }
+
+      function move(direction) {
+        const step = mobile.matches ? 1 : 2;
+        current = Math.max(0, Math.min(current + direction * step, Math.max(0, pages.length - 1)));
+        if (!mobile.matches && current % 2 !== 0) current--;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      prev.addEventListener('click', () => move(-1));
+      next.addEventListener('click', () => move(1));
+      document.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft') move(-1);
+        if (event.key === 'ArrowRight') move(1);
+      });
+      mobile.addEventListener('change', () => {
+        current = mobile.matches ? Math.floor(current / 2) * 2 : Math.floor(current / 2) * 2;
+        render();
+      });
+      render();
+    })();
+  </script>
 </body>
 </html>
