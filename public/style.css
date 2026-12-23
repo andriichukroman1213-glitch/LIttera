@@ -184,7 +184,7 @@ h1 {
   align-items: flex-end;
   justify-content: center;
   flex-wrap: wrap;
-  gap: clamp(5px, 1vw, 11px);
+  gap: clamp(1px, 0vw, 3px);
   padding: 0 4px;
 }
 .shelf-book {
@@ -248,7 +248,7 @@ h1 {
 }
 @media (max-width: 600px) {
   .bookshelf { margin: 10px auto 28px; }
-  .bookshelf-books { gap: 6px; }
+  .bookshelf-books { gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .shelf-book, .shelf-book-title { transition: none; }
@@ -281,9 +281,39 @@ h1 {
 .shelf-book[hidden], .books-list li[hidden] { display: none !important; }
 .bookshelf[hidden], .books-list[hidden] { display: none !important; }
 
+.map {
+  padding-left: 0%;
+}
+
+@media (min-width: 768px) {
+  .map {
+    padding-left: 40%;
+  }
+}
+.book-page:has(.page-image.com) {
+  padding: 0;
+}
+
+.book-page:has(.page-image.com) .page-number {
+  display: none;
+}
+
 .page-image {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  cursor: zoom-in;
+}
+
+.zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.92);
+  cursor: zoom-out;
+}
+
+.zoom-overlay .page-image {
+  cursor: zoom-out;
 }
