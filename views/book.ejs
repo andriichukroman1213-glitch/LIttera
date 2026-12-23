@@ -21,6 +21,9 @@
         Нічого - ось на чому я побудував своє діло
       </h3>
     <% } %>
+    <% if (bookName === 'Метаморфоз') { %>
+      <p>Франц Кафка</p>
+    <% } %>
 
     <% if (chapters && chapters.length > 0) { %>
       <% const groups = new Map() %>
