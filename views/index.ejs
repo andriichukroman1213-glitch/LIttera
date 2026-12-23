@@ -8,23 +8,26 @@
   <link rel="icon" type="image/png" href="/images/logo.png">
   <meta name="description" content="Littera: онлайн-бібліотека книг українською. Читайте книги за частинами. Філософія, фантастика, наука ...">
 </head>
-</head>
 <body>
     <%- include('partials/header') %>
   <main class="container">
-    <h1>Книги</h1>
+    <div class="books-header">
+      <h1>Книги</h1>
+      <% if (books && books.length > 0) { %>
+        <div class="book-search-wrap">
+          <input
+            id="bookSearch"
+            class="book-search"
+            type="search"
+            placeholder="Знайти книгу за назвою..."
+            aria-label="Пошук книг за назвою"
+            autocomplete="off"
+          >
+        </div>
+      <% } %>
+    </div>
 
     <% if (books && books.length > 0) { %>
-      <div class="book-search-wrap">
-        <input
-          id="bookSearch"
-          class="book-search"
-          type="search"
-          placeholder="Знайти книгу за назвою..."
-          aria-label="Пошук книг за назвою"
-          autocomplete="off"
-        >
-      </div>
       <p class="book-search-empty" id="bookSearchEmpty" hidden>Книг із такою назвою не знайдено.</p>
       <section class="bookshelf" aria-label="Поличка з книгами">
         <div class="bookshelf-books">
