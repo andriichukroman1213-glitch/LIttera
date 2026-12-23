@@ -184,7 +184,6 @@ h1 {
   align-items: flex-end;
   justify-content: center;
   flex-wrap: wrap;
-  gap: clamp(3px, 0.5vw, 6px);
   padding: 0 4px;
 }
 .shelf-book {
@@ -248,7 +247,6 @@ h1 {
 }
 @media (max-width: 600px) {
   .bookshelf { margin: 10px auto 28px; }
-  .bookshelf-books { gap: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .shelf-book, .shelf-book-title { transition: none; }
