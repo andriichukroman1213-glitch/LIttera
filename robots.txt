@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://littera-bc29.onbelmo.uk/sitemap.xml
