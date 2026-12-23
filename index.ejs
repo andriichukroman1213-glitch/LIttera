@@ -15,9 +15,38 @@
     <h1>Книги</h1>
 
     <% if (books && books.length > 0) { %>
+      <div class="book-search-wrap">
+        <input
+          id="bookSearch"
+          class="book-search"
+          type="search"
+          placeholder="Знайти книгу за назвою..."
+          aria-label="Пошук книг за назвою"
+          autocomplete="off"
+        >
+      </div>
+      <p class="book-search-empty" id="bookSearchEmpty" hidden>Книг із такою назвою не знайдено.</p>
+      <section class="bookshelf" aria-label="Поличка з книгами">
+        <div class="bookshelf-books">
+          <% books.forEach((book, index) => { %>
+            <a
+              class="shelf-book"
+              data-book-search="<%= book.name %>"
+              href="/book/<%= encodeURIComponent(book.name) %>"
+              title="<%= book.name %>"
+              aria-label="Відкрити книгу: <%= book.name %>"
+              style="--book-index: <%= index %>;"
+            >
+              <span class="shelf-book-title"><%= book.name %></span>
+            </a>
+          <% }) %>
+        </div>
+        <div class="bookshelf-rail"></div>
+      </section>
+
       <ul class="books-list">
         <% books.forEach((book) => { %>
-          <li>
+          <li data-book-search="<%= book.name %>">
             <a class="book-btn" href="/book/<%= encodeURIComponent(book.name) %>">
               <% if (book.image) { %>
                 <img class="book-cover" src="<%= book.image %>" alt="<%= book.name %>">
@@ -31,5 +60,54 @@
       <p>Книг поки немає.</p>
     <% } %>
   </main>
+  <script>
+    (() => {
+      const palette = [
+        '#D65A45', '#287C70', '#3567A8', '#B47A24', '#7651A8',
+        '#C04472', '#547A36', '#267F9A', '#A64F32', '#596477',
+        '#8B633E', '#3F8060', '#A43F3F', '#4960A8', '#92702B'
+      ];
+      const books = [...document.querySelectorAll('.shelf-book')];
+      for (let i = palette.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [palette[i], palette[j]] = [palette[j], palette[i]];
+      }
+      const offset = Math.floor(Math.random() * palette.length);
+      books.forEach((book, index) => {
+        book.style.setProperty('--book-color', palette[(index + offset) % palette.length]);
+      });
+    })();
+
+    (() => {
+      const input = document.getElementById('bookSearch');
+      if (!input) return;
+      const shelfBooks = [...document.querySelectorAll('.shelf-book')];
+      const listItems = [...document.querySelectorAll('.books-list li[data-book-search]')];
+      const empty = document.getElementById('bookSearchEmpty');
+      const shelf = document.querySelector('.bookshelf');
+      const list = document.querySelector('.books-list');
+
+      const normalize = value => value
+        .toLocaleLowerCase('uk-UA')
+        .normalize('NFC')
+        .trim();
+
+      input.addEventListener('input', () => {
+        const query = normalize(input.value);
+        let matches = 0;
+        shelfBooks.forEach(book => {
+          const visible = normalize(book.dataset.bookSearch || '').includes(query);
+          book.hidden = !visible;
+          if (visible) matches++;
+        });
+        listItems.forEach(item => {
+          item.hidden = !normalize(item.dataset.bookSearch || '').includes(query);
+        });
+        if (shelf) shelf.hidden = matches === 0;
+        if (list) list.hidden = matches === 0;
+        empty.hidden = matches !== 0;
+      });
+    })();
+  </script>
 </body>
 </html>
