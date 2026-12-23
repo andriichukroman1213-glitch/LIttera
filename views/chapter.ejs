@@ -100,7 +100,8 @@
         parts.forEach((part, index) => {
           if (index % 2) {
             flush();
-            result.push({ image: part });
+            const [image, ...classes] = part.split(/\s+(?=com$)/);
+            result.push({ image, full: classes.includes('com') });
             offsets.push(position);
             position += part.length + 6;
             return;
@@ -161,7 +162,7 @@
           const img = document.createElement('img');
           img.src = value.image;
           img.alt = '';
-          img.className = 'page-image';
+          img.className = value.full ? 'page-image com' : 'page-image';
           content.replaceChildren(img);
         } else {
           content.textContent = value;
@@ -233,6 +234,17 @@
 
       requestAnimationFrame(() => requestAnimationFrame(() => rebuild(false)));
     })();
+
+    document.addEventListener('click', (event) => {
+      const overlay = event.target.closest('.zoom-overlay');
+      if (overlay) return overlay.remove();
+      if (!event.target.classList.contains('page-image')) return;
+
+      const zoom = document.createElement('div');
+      zoom.className = 'zoom-overlay';
+      zoom.append(event.target.cloneNode());
+      document.body.append(zoom);
+    });
   </script>
 </body>
 </html>
