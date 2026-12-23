@@ -41,7 +41,6 @@
 
   <script>
     (() => {
-      // Беремо повний вміст TXT без обрізання пробілів і переносів рядків.
       const source = document.getElementById('chapterSource').textContent.replace(/\r\n?/g, '\n');
       const left = document.getElementById('leftPage');
       const right = document.getElementById('rightPage');
@@ -56,8 +55,6 @@
       let current = 0;
       let resizeTimer;
 
-      // Вимірюємо текст у прихованому блоці з точно такими самими
-      // параметрами шрифту та ширини, як у реальної сторінки.
       function makePages() {
         const sample = left.querySelector('.page-content');
         const style = getComputedStyle(sample);
@@ -87,13 +84,32 @@
         const maxHeight = Math.max(1, sample.clientHeight - 2);
         const result = [];
         const offsets = [];
-        // Не втрачаємо пробіли та абзаци на межах сторінок.
-        const tokens = source.match(/\s+|[^\s]+/g) || [''];
+        const parts = source.split(/\[img:\s*([^\]]+?)\s*\]/);
         let pageText = '';
         let pageStart = 0;
-        let consumed = 0;
+        let position = 0;
 
-        for (const token of tokens) {
+        const flush = () => {
+          if (pageText.trim()) {
+            result.push(pageText);
+            offsets.push(pageStart);
+          }
+          pageText = '';
+        };
+
+        parts.forEach((part, index) => {
+          if (index % 2) {
+            flush();
+            result.push({ image: part });
+            offsets.push(position);
+            position += part.length + 6;
+            return;
+          }
+
+          pageStart = position;
+          position += part.length;
+
+          for (const token of part.match(/\s+|[^\s]+/g) || []) {
           probe.textContent = pageText + token;
           const measuredHeight = probe.getBoundingClientRect().height;
 
@@ -104,8 +120,6 @@
             pageText = token;
             probe.textContent = pageText;
 
-            // Надзвичайно довгий pojedynczy token також обробляємо,
-            // ділячи його символами, щоб жоден текст не зник за краєм.
             if (probe.getBoundingClientRect().height > maxHeight && token.length > 1) {
               let fragment = '';
               for (const character of token) {
@@ -124,12 +138,14 @@
           } else {
             pageText += token;
           }
-          consumed += token.length;
-        }
+          }
 
-        if (pageText.length || result.length === 0) {
-          result.push(pageText);
-          offsets.push(pageStart);
+          flush();
+        });
+
+        if (result.length === 0) {
+          result.push('');
+          offsets.push(0);
         }
 
         probe.remove();
@@ -137,17 +153,32 @@
         pageOffsets = offsets;
       }
 
+      function fill(page, index) {
+        const content = page.querySelector('.page-content');
+        const value = pages[index] ?? '';
+
+        if (value.image) {
+          const img = document.createElement('img');
+          img.src = value.image;
+          img.alt = '';
+          img.className = 'page-image';
+          content.replaceChildren(img);
+        } else {
+          content.textContent = value;
+        }
+
+        page.querySelector('.page-number').textContent = index + 1;
+      }
+
       function render() {
         const onePage = mobile.matches;
         const rightIndex = current + 1;
 
-        left.querySelector('.page-content').textContent = pages[current] ?? '';
-        left.querySelector('.page-number').textContent = current + 1;
+        fill(left, current);
 
         right.hidden = onePage || rightIndex >= pages.length;
         if (!onePage && rightIndex < pages.length) {
-          right.querySelector('.page-content').textContent = pages[rightIndex];
-          right.querySelector('.page-number').textContent = rightIndex + 1;
+          fill(right, rightIndex);
         }
 
         const last = Math.min(current + (onePage ? 1 : 2), pages.length);
@@ -164,7 +195,6 @@
         const oldOffset = keepPosition ? (pageOffsets[current] || 0) : 0;
         makePages();
 
-        // Після зміни ширини залишаємо читача приблизно на тому самому місці тексту.
         current = 0;
         if (keepPosition && oldOffset > 0) {
           let closest = 0;
@@ -201,7 +231,6 @@
       });
       mobile.addEventListener('change', () => rebuild(true));
 
-      // Чекаємо, поки браузер застосує CSS і визначить реальну висоту сторінки.
       requestAnimationFrame(() => requestAnimationFrame(() => rebuild(false)));
     })();
   </script>
