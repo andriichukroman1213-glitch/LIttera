@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= bookName %> - Глави</title>
+  <title><%= bookName %> - Chapters</title>
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" type="image/png" href="/images/logo.png">
-  <meta name="description" content="Littera: онлайн-бібліотека книг українською. Читайте книги за частинами. Філософія, фантастика, наука ...">
+  <meta name="description" content="Littera: online library. Read books in chapters. Philosophy, fiction, science...">
 </head>
 </head>
 <body>
     <%- include('partials/header') %>
   <main class="container">
-    <a class="back-btn" href="/">← Назад до списку книг</a>
+    <a class="back-btn" href="/">← Back to book list</a>
     <h1><%= bookName %></h1>
 
     <% if (bookName === 'Єдиний і його власність') { %>
-      <p>Макс Штірнер</p>
+      <p>Маркс Штірнер</p>
       <h3 class="book-note">
         Нічого - ось на чому я побудував своє діло
       </h3>
@@ -26,7 +26,6 @@
     <% } %>
         <% if (bookName === 'Метро 2033') { %>
       <p>Дмитро Глуховський</p>
-      <img src="/images/3F3F3F3F_01.webp" alt="" class="map">
     <% } %>
 
     <% if (chapters && chapters.length > 0) { %>
@@ -53,7 +52,7 @@
         </ul>
       <% }) %>
     <% } else { %>
-      <p>Глав поки немає.</p>
+      <p>No chapters yet.</p>
     <% } %>
   </main>
 </body>

@@ -1,29 +1,29 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><%= title %></title>
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" type="image/png" href="/images/logo.png">
-  <meta name="description" content="Littera: онлайн-бібліотека книг українською.">
+  <meta name="description" content="Littera: online library.">
 </head>
 <body>
   <%- include('partials/header') %>
   <main class="reader">
     <div class="nav-actions">
       <% if (typeof bookName !== 'undefined' && bookName) { %>
-        <a class="back-btn" href="/book/<%= encodeURIComponent(bookName) %>">← Назад до книги</a>
+        <a class="back-btn" href="/book/<%= encodeURIComponent(bookName) %>">← Back to book</a>
       <% } %>
-      <a class="back-btn" href="/">← Усі книги</a>
+      <a class="back-btn" href="/">← All books</a>
     </div>
     <h1><%= title %></h1>
 
-    <section class="book-reader" aria-label="Текст глави">
+    <section class="book-reader" aria-label="Chapter text">
       <div class="reader-controls">
-        <button class="reader-button" id="prevSpread" type="button">← Назад</button>
-        <span class="page-status" id="pageStatus" aria-live="polite">Завантаження сторінок…</span>
-        <button class="reader-button" id="nextSpread" type="button">Далі →</button>
+        <button class="reader-button" id="prevSpread" type="button">← Previous</button>
+        <span class="page-status" id="pageStatus" aria-live="polite">Loading pages…</span>
+        <button class="reader-button" id="nextSpread" type="button">Next →</button>
       </div>
       <div class="book-spread" id="bookSpread">
         <article class="book-page" id="leftPage">
@@ -184,8 +184,8 @@
 
         const last = Math.min(current + (onePage ? 1 : 2), pages.length);
         status.textContent = onePage
-          ? `Сторінка ${current + 1} з ${pages.length}`
-          : `Сторінки ${current + 1}–${last} з ${pages.length}`;
+          ? `Page ${current + 1} of ${pages.length}`
+          : `Pages ${current + 1}–${last} of ${pages.length}`;
 
         prev.disabled = current <= 0;
         next.disabled = current + (onePage ? 1 : 2) >= pages.length;

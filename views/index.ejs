@@ -1,26 +1,26 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Littera - Головна</title>
+  <title>Littera - Home</title>
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" type="image/png" href="/images/logo.png">
-  <meta name="description" content="Littera: онлайн-бібліотека книг українською. Читайте книги за частинами. Філософія, фантастика, наука ...">
+  <meta name="description" content="Littera: online library. Read books in chapters. Philosophy, fiction, science...">
 </head>
 <body>
     <%- include('partials/header') %>
   <main class="container">
     <div class="books-header">
-      <h1>Книги</h1>
+      <h1>Books</h1>
       <% if (books && books.length > 0) { %>
         <div class="book-search-wrap">
           <input
             id="bookSearch"
             class="book-search"
             type="search"
-            placeholder="Знайти книгу за назвою..."
-            aria-label="Пошук книг за назвою"
+            placeholder="Find a book by title..."
+            aria-label="Search books by title"
             autocomplete="off"
           >
         </div>
@@ -28,8 +28,8 @@
     </div>
 
     <% if (books && books.length > 0) { %>
-      <p class="book-search-empty" id="bookSearchEmpty" hidden>Книг із такою назвою не знайдено.</p>
-      <section class="bookshelf" aria-label="Поличка з книгами">
+      <p class="book-search-empty" id="bookSearchEmpty" hidden>No books found with this title.</p>
+      <section class="bookshelf" aria-label="Bookshelf">
         <div class="bookshelf-books">
           <% books.forEach((book, index) => { %>
             <a
@@ -37,7 +37,7 @@
               data-book-search="<%= book.name %>"
               href="/book/<%= encodeURIComponent(book.name) %>"
               title="<%= book.name %>"
-              aria-label="Відкрити книгу: <%= book.name %>"
+              aria-label="Open book: <%= book.name %>"
               style="--book-index: <%= index %>;"
             >
               <span class="shelf-book-title"><%= book.name %></span>
@@ -60,7 +60,7 @@
         <% }) %>
       </ul>
     <% } else { %>
-      <p>Книг поки немає.</p>
+      <p>No books yet.</p>
     <% } %>
   </main>
   <script>
